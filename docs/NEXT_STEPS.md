@@ -9,36 +9,32 @@
 - [x] Verify all six documentation files on GitHub (14/11/2026); commit history retained.
 - [ ] Google Drive copy, only when accessible and explicitly needed; do not let connector setup block development.
 
-## Stage 1: read-only hardware readiness
-- [ ] On each available machine, inspect `chrome://version`, `chrome://gpu`, `chrome://on-device-internals`, and free disk space.
-- [ ] Record Chrome version, GPU/VRAM, eligibility, model availability and exact model identifier if shown.
-- [ ] Separate 'model installed' from 'Firebase AI Logic inference succeeded'.
-- [ ] Determine whether a documented Web path to the competition-required on-device model exists.
-- [ ] Log any unknowns as INCONCLUSIVE, not PASS.
+## Stage 1: laptop-first preparation (no application build yet)
+- [ ] On the owner's Windows 8 GB laptop, inspect Chrome version, available storage, browser/SDK prerequisites and project constraints; use read-only checks.
+- [ ] Confirm current official Firebase AI Logic SDK APIs, supported cloud model and exact Web on-device pathway.
+- [ ] Produce a minimal browser-first design, interface contract for local/cloud adapters, data schema and independent validation plan.
+- [ ] Keep any unexecuted local AI flows explicitly labelled NOT TESTED; a mocked adapter is not evidence of on-device inference.
+- [ ] Do not require the secondary desktop for this stage.
 
-These are read-only checks; do not install packages or change flags just to produce a positive status.
+## Stage 2: laptop implementation (separate scope authorisation required)
+- [ ] Implement the smallest Firebase AI Logic cloud path and ticket-classification user journey on the owner's laptop.
+- [ ] Keep the on-device adapter pluggable, with explicit readiness/error states and strict inference-source verification.
+- [ ] Prepare deterministic metrics, labelled synthetic data, a diagnostic/selection/untouched holdout split and tests of non-AI logic.
+- [ ] Record exact test boundaries; do not claim local or hybrid PASS while on-device inference has not been run.
+- [ ] Do not configure paid services or publish the project without specific authorisation.
 
-## Stage 2: minimum real inference experiment (requires explicit build/configuration approval)
-- [ ] Confirm current official SDK API and supported model IDs.
-- [ ] Set up the smallest Firebase project and App Check configuration within authorised scope.
-- [ ] Trigger one cloud call and one genuine on-device call through `firebase/ai` with source verification.
-- [ ] Run a fresh on-device call while offline. Record failures and environment.
-- [ ] Abort or revise if a model requirement or mandatory SDK capability is unavailable.
+## Stage 3: dedicated desktop verification (later, scheduled as an occasional test)
+- [ ] Only once the laptop-side implementation is ready, inspect `chrome://version`, `chrome://gpu`, `chrome://on-device-internals` on the 64 GB / 16 GB VRAM test desktop; record actual readiness.
+- [ ] Verify a genuine `firebase/ai` ONLY_ON_DEVICE inference, its inferenceSource, and the required Nano model compatibility.
+- [ ] Demonstrate a new local inference while offline; no cloud fallback can count.
+- [ ] Run the frozen baseline/candidate evaluation, record measured timings and all failures, and judge GO/NO-GO against actual evidence.
 
-## Stage 3: evidence-gated experiment (after Stage 2 passes)
-- [ ] Finalise the ticket taxonomy and labelled test fixture.
-- [ ] Freeze diagnostic / selection / final holdout partitions.
-- [ ] Collect a local baseline; generate rule candidates in cloud.
-- [ ] Compare and select candidates without exposing the holdout.
-- [ ] Run a single final evaluation and publish accurate metrics and limitations.
-- [ ] Decide GO / CONDITIONAL GO / NO-GO from reproducible evidence.
-
-## Stage 4: product and submission (requires later scope approval)
-- [ ] Create a focused, accessible, no-scroll-where-practical Web demo, with visible local/cloud status and errors.
-- [ ] Make a credible 20–30 second hook; leave room for the full required submission video.
-- [ ] Validate on the actual delivered commit, including offline, unsupported hardware and cloud outage cases.
-- [ ] Audit repository before public release: secrets, debug tokens, licences and data.
-- [ ] Check organiser rules, judged access, video, source and final submission before 30/11/2026 22:00 GMT.
+## Stage 4: product finish and submission (separate later scope authorisation)
+- [ ] Polish the single-screen, easy-to-follow browser demo, with visible inference origins and failure feedback.
+- [ ] Film a genuine 20–30 second mechanism showcase; distinguish earlier recorded metrics from live actions.
+- [ ] Run regression and negative tests on the delivered version, including unsupported hardware and cloud failure.
+- [ ] Audit repository for secrets and licences before public release.
+- [ ] Verify official rules, judge access, video, source and submission before 30/11/2026 22:00 GMT.
 
 ## Stop rules
 Stop or redesign the proposed approach if genuine local Firebase inference cannot be achieved, the required on-device model cannot be established, or independent holdout evidence does not support the claimed benefit. Do not treat a proposed metric threshold as an achieved result.
