@@ -29,3 +29,16 @@ Use `PROPOSED`, `APPROVED`, `IMPLEMENTED`, `TESTED` and `REJECTED` precisely. On
 - Acceptance thresholds after one pilot benchmark (choose before final holdout test).
 - Whether the 8 GB laptop can do any real local inference via a compatible GPU.
 - Final competition licence, repository visibility and submission checklist.
+
+## 14/11/2026 — Laptop-first plan review (RuleForge(4).docx)
+
+**Status:** DESIGN REVIEWED / NOT IMPLEMENTED / NOT TESTED.
+
+- **Accepted as proposed:** small Vanilla TypeScript + Vite Web app, `ProposerService`, replaceable `ExecutorAdapter`, deterministic `EvidenceGate`, 15/15/30 diagnostic/selection/final-holdout PoC split, no dependency on the test desktop for daily work.
+- **Correction: no calibrated fake uplift.** A deterministic simulation may exercise UI and error states, but must not be engineered to create a favourable baseline-to-candidate score improvement or presented as empirical AI accuracy.
+- **Correction: holdout integrity.** Use diagnostic cases for rule proposals, validation cases to choose the candidate, and the locked holdout once for final reporting. No further tuning against the same holdout.
+- **Correction: demo evidence.** Recorded metric summaries must be labelled as historical/reproducible; a live on-device call must be independently identifiable and cannot be substituted with a mock or cloud fallback.
+- **Clarification: source types.** The SDK uses `InferenceSource.ON_DEVICE` / `InferenceSource.IN_CLOUD` with underlying lowercase values; `MOCK_SIMULATION` is an application-local status, not an SDK inference source.
+- **Build boundary:** first scaffold and testable pure evaluator are proposed only. No application code or Firebase configuration has been approved or executed in this review.
+
+Official references: https://firebase.google.com/docs/ai-logic/hybrid/web/configuration-options ; https://firebase.google.com/docs/ai-logic/models .
