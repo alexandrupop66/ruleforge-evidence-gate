@@ -84,3 +84,27 @@ A mock, a recorded trace and a live inference must always be labelled differentl
 **Disposition:** Three original defects are demonstrably repaired, but **HOLD** application source merge pending a freshly npm-generated lockfile, parser contract correction with regression test, and an actual `npm ci && npm run typecheck && npm test && npm run build` run on an online environment. Repeat independent tests after repair. The existing tests have not been independently run using Vitest.
 
 Note: This audit ran in an isolated environment with restricted npm registry access. Do not misattribute missing dependencies/DNS errors solely to the project's code. The lockfile's incomplete structure and parser acceptance were separately observed source defects.
+
+
+## 14/11/2026 — Stage 1 V3 archive audit
+
+**Delivered:** `ruleforge-stage1-v3.zip` from Claude Code, supplied by the project owner. SHA-256 `baec7783cf6a505705f97746c07ba59b821991fd6f6f2eb20ed29f589d6a5576`. ZIP integrity PASS, 13 project files, excluding `node_modules` and `dist`.
+
+| Check | Status | Evidence and limitations |
+|---|---|---|
+| ZIP/contents | **PASS** | Archive CRC OK, path-safe extraction, 13 files |
+| Regression against V2 | **PASS** | Only `src/core/evidenceGate.ts`, `tests/evidenceGate.test.ts` and `package-lock.json` changed; all other files match V2 byte-for-byte |
+| Dataset preservation | **PASS** | `tickets.json` SHA-256 `ceb98024b51ec792d17ff227e745705bb6ee232aee3f8bd8e2762978935c3659`, identical to V2 |
+| Lockfile structure | **PASS (structural only)** | npm lockfile v3, 93 package records (root + 92), nonroot integrity fields present; npm registry checks not possible here |
+| Core TypeScript compile | **PASS** | Isolated strict `tsc` compilation of `types.ts` and `evidenceGate.ts` with ES2022 |
+| Independent runtime checks | **14 PASS / 0 FAIL** | Parser valid/invalid shapes; extra fields; missing/duplicate/outside predictions; raw/parsed conflict; mutated cohort text/split; tie; regression gate; perfect-score baseline |
+| Regression proof | **PASS** | V2 parser accepts `{"category":"BILLING_DISPUTE","extra":1}`; V3 rejects it; verified both with isolated compiled code |
+| `npm ci --offline` | **BLOCKED by audit environment** | Registry tarball not cached (`ENOTCACHED`) |
+| `npm ci` online | **BLOCKED by audit environment** | Registry DNS `EAI_AGAIN`; timeout; environment cannot fetch dependency tarballs |
+| Full project `tsc -p tsconfig.json` | **NOT VERIFIED in audit environment** | Partial npm installation left missing `@types/estree`; unrelated to isolated successful core compilation |
+| Official Vitest suite and Vite build | **NOT RUN independently** | Dependencies inaccessible to audit environment |
+| Claude Code-reported laptop tests | **REPORTED, NOT INDEPENDENTLY WITNESSED** | Claude reported `npm ci` succeeded; typecheck PASS; `npm test` 16/16 PASS; `npm run build` PASS; raw terminal logs not attached |
+| Setup documentation | **MINOR ISSUE** | `SETUP.md` still references V2 ZIP and `npm install`; recommend updating to V3 filename and `npm ci` for reproducibility |
+| Firebase AI Logic / Nano integration | **NOT IMPLEMENTED / NOT TESTED** | Intentionally outside Stage 1 scope |
+
+**Disposition:** V3 resolves the two previously reported source defects and passes the available independent core checks. Accept as **Stage 1 source candidate**, not as fully independently verified production build. Preserve the supplied ZIP and commit source only with a clear provenance/status note. The final laptop verification is `npm ci && npm run typecheck && npm test && npm run build` using Claude Code's actual logs. Fix the stale SETUP guidance while adding source files. Do not begin Firebase Stage 2 without separate approved scope.
