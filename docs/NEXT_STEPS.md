@@ -6,7 +6,7 @@
 ## Stage 0: preserve documentation
 - [x] Use existing private repository; do not create another.
 - [x] Establish core documentation and decision log.
-- [ ] Verify all documentation files and commit SHAs.
+- [x] Verify all six documentation files on GitHub (14/11/2026); commit history retained.
 - [ ] Google Drive copy, only when accessible and explicitly needed; do not let connector setup block development.
 
 ## Stage 1: read-only hardware readiness
