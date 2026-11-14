@@ -61,3 +61,26 @@ A mock, a recorded trace and a live inference must always be labelled differentl
 **Disposition:** HOLD Stage 1 source pending Gemini repair and re-audit. Do not merge the candidate into `main` as validated source. Obtain corrected complete ZIP and repeat typecheck, actual Vitest run in a suitable environment, adversarial regressions and file checks. Reproducible dependency resolution should include a lockfile.
 
 *Note:* The general pre-existing project test table above remains NOT TESTED for Firebase, Nano and end-to-end product behaviour; this audit covers only the Stage 1 candidate code in an isolated working copy.
+
+
+## 14/11/2026 — Stage 1 V2 independent audit
+
+**Candidate archive:** `ruleforge-stage1-v2.zip`, SHA-256 `bcbfea9955fa14c0fbebb5e37e9b5dcec53d1d2d98ce3b898de19e22c107b86d` (13 files). Inspected in an isolated sandbox; candidate not committed as validated application code.
+
+| Check | Result | Evidence / limitation |
+|---|---|---|
+| ZIP CRC + safe extraction | PASS | All 13 entries checked and extracted safely |
+| Original dataset preserved | PASS | `src/data/tickets.json` byte-for-byte unchanged vs Stage 1; 60 unique IDs/texts, 15/15/30 split |
+| Core evaluator TypeScript transpilation | PASS | Isolated `tsc --strict --target ES2022 --module CommonJS` on `src/core/evidenceGate.ts` and `types.ts` |
+| Independent adversarial runtime checks | **9 PASS / 0 FAIL** | Contradictory parsed/raw labels; invalid raw counted; unexpected/missing/duplicate IDs; cross-split comparison; mutated labels/text; tie reject; real metric improvement accepted |
+| Full project typecheck (`tsc --noEmit`) | BLOCKED | Test file cannot resolve `vitest` because dependencies were not installed |
+| `npm ci --offline` | FAIL: environment | Missing cached Vitest tarball (`ENOTCACHED`) |
+| `npm ci` online | FAIL: environment | DNS `EAI_AGAIN` on registry.npmjs.org |
+| Vitest suite / Vite build | **NOT RUN** | Dependencies unavailable; no PASS claim |
+| Lockfile completeness | **FAIL: inspection** | Supplied `package-lock.json` contains only root + three direct packages, omitting expected transitive dependency records; appears manually constructed and cannot be trusted as a reproducible dependency lock |
+| Parser strictness | **FAIL: reproduced** | `parseCategoryOutput('{"category":"BILLING_DISPUTE","unexpected":"secret"}')` returns `BILLING_DISPUTE` although its documented contract says extra keys must be rejected |
+| Firebase AI Logic / Nano | NOT IMPLEMENTED / NOT TESTED | Stage 1 intentionally has no Firebase dependency |
+
+**Disposition:** Three original defects are demonstrably repaired, but **HOLD** application source merge pending a freshly npm-generated lockfile, parser contract correction with regression test, and an actual `npm ci && npm run typecheck && npm test && npm run build` run on an online environment. Repeat independent tests after repair. The existing tests have not been independently run using Vitest.
+
+Note: This audit ran in an isolated environment with restricted npm registry access. Do not misattribute missing dependencies/DNS errors solely to the project's code. The lockfile's incomplete structure and parser acceptance were separately observed source defects.
