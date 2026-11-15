@@ -1,7 +1,7 @@
 # Next steps and decision gates
 
 **Project:** RuleForge | #BuildHybridAI 2026  
-**Status (15/11/2026):** Stage 1 on `main` (b35dea8). Stage 2 (including P1/P2 and hardening) is implemented on `feature/stage2-firebase-ai-logic`, code commit `b7f4c15` (not merged). Cloud is verified for real; Nano was verified for real only on the previous version `64afbcf`; the new version needs a real hardware retest on 21–22/11/2026 (`docs/NANO_TEST_RUNBOOK.md`). Details: `docs/TEST_LOG.md`.
+**Status (15/11/2026):** Stage 1 on `main` (b35dea8). Stage 2 (including P1/P2 and hardening) is implemented on `feature/stage2-firebase-ai-logic`, code commit `bcacbd2` (not merged). Cloud is verified for real; Nano was verified for real only on the previous version `64afbcf`; the new version needs a real hardware retest on 21–22/11/2026 (`docs/NANO_TEST_RUNBOOK.md`). Details: `docs/TEST_LOG.md`.
 
 ## Stage 0: preserve documentation
 - [x] Use existing private repository; do not create another.
@@ -18,12 +18,12 @@
 
 ## Stage 2: laptop Firebase AI Logic integration (approved 15/11/2026; implemented, see TEST_LOG)
 - [x] `ONLY_IN_CLOUD` proposer with strict schema and source verification. **REAL CLOUD VERIFIED** on 15/11/2026 with `gemini-3.5-flash-lite`. `gemini-3.8-flash` stalled (owner-observed HTTP 503), so the model is configurable via `VITE_CLOUD_MODEL`.
-- [x] `ONLY_ON_DEVICE` adapter with readiness and error states and no cloud fallback. Real Nano verified on the previous version `64afbcf` (owner-reported); **`b7f4c15` requires a real hardware retest**.
+- [x] `ONLY_ON_DEVICE` adapter with readiness and error states and no cloud fallback. Real Nano verified on the previous version `64afbcf` (owner-reported); **`bcacbd2` requires a real hardware retest**.
 - [x] Stage 1 evaluator, dataset and 15/15/30 split preserved (16 Stage 1 tests pass; `tickets.json` SHA-256 unchanged). Negative tests cover schema, failures, diagnostic-only exposure and source mismatch.
 - [x] App Check (reCAPTCHA Enterprise plus localhost debug token). The debug token is git-ignored and, since `b7f4c15`, excluded from production builds.
 - [x] Only no-billing resources used; nothing deployed; repository private.
 - [x] P1: the proposer learns only from Nano's own diagnostic errors. P2: per-ticket gate evidence plus diagnostic and validation JSON exports. Hardening: ON_DEVICE-only gate and stale-state fixes.
-- [ ] **21–22/11/2026: real hardware retest of `b7f4c15`** following `docs/NANO_TEST_RUNBOOK.md`; bring back both JSON exports.
+- [ ] **21–22/11/2026: real hardware retest of `bcacbd2`** following `docs/NANO_TEST_RUNBOOK.md`; bring back both JSON exports.
 - [ ] Optional, same session: P3 repeatability protocol (`docs/P3_PROTOCOL.md`; read-only, not implemented).
 
 ## Stage 3: dedicated desktop verification (later, scheduled as an occasional test)

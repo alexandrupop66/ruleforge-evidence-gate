@@ -1,6 +1,6 @@
 # Architecture
 
-> **Implementation status (15/11/2026):** components 1–4 below are implemented on `feature/stage2-firebase-ai-logic` (code commit `b7f4c15`). Code map:
+> **Implementation status (15/11/2026):** components 1–4 below are implemented on `feature/stage2-firebase-ai-logic` (code commit `bcacbd2`). Code map:
 > - `src/ai/cloudProposer.ts`: cloud proposer.
 > - `src/ai/onDeviceClassifier.ts`: on-device classifier.
 > - `src/ai/diagnostic.ts`: Nano diagnostic run.

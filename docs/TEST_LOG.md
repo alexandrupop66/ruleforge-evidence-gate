@@ -1,6 +1,6 @@
 # Test log
 
-**Overall status:** see the dated sections below. The latest is *15/11/2026 — Stage 2 hardening*. The table immediately below is the original pre-implementation test plan, kept unchanged for history.
+**Overall status:** see the dated sections below. The latest is *15/11/2026 — Addendum: Step 1 re-preparation fix (code commit `bcacbd2`)*. The table immediately below is the original pre-implementation test plan, kept unchanged for history.
 
 | Test | Status | Required evidence |
 |---|---|---|
@@ -163,3 +163,27 @@ Browser harness scenarios (fakes only, `runMode: SIMULATION_HARNESS`):
 ### Known, not fixed (out of scope)
 - `npm audit`: 4 high findings in runtime dependencies, all in `@firebase/firestore` / `@grpc/grpc-js`, which this app does not import, so Firestore is not in the bundle. 6 more are in dev tooling (vite, vitest, esbuild); the dev server binds to localhost only. Upgrades were deferred to avoid unrelated changes.
 - Exports do not include per-prediction latency. Time steps manually (runbook §11).
+
+
+## 15/11/2026 — Addendum: Step 1 re-preparation fix (code commit `bcacbd2`)
+
+**Supersedes `b7f4c15` as the code under test.** Code commit `bcacbd2d40d61bdfcc3a999a9890207e7d141809`; the next hardware retest targets this commit (`docs/NANO_TEST_RUNBOOK.md`).
+
+**Defect (found by independent GitHub audit; reproduced on the laptop):** re-running Step 1 ("Prepare on-device model") did not invalidate downstream evidence. After a completed workflow, a re-preparation (successful or failed) left the previous Nano diagnostic, cloud candidates, gate results and both JSON exports available, and Step 3 stayed usable on the old diagnostic. **Fix** (`src/ui/stage2.ts`): Step 1 now clears all downstream evidence, resets steps 2–4 and the source badge *before* preparing. A fresh Step 2 is then required before cloud generation.
+
+| Check (laptop, fakes only) | Result |
+|---|---|
+| New browser scenarios S14 (successful re-preparation) and S15 (failed re-preparation) **before** the fix | 7 checks FAIL (defect reproduced) |
+| `npm run typecheck` | exit 0 |
+| `npm test` | **86 passed / 86** (Stage 1: 16) |
+| `npm run test:browser` | **90 passed / 90** (15 harness scenarios plus a no-click real-page load; 0 requests left localhost) |
+| `npm run build` | exit 0; App Check debug token absent from all `dist` files |
+| Stage 1 files (`src/core`, `src/data`, `tests/evidenceGate.test.ts`) | unchanged |
+| Runbook update procedure rehearsed on a fake `64afbcf` install | `robocopy` dry run listed only the extra user file; the real run kept `.env.local` byte-identical and `node_modules` intact; all 41 source files match `bcacbd2` |
+
+**Documentation corrections:**
+- The runbook now updates the existing desktop install at `E:\Proiect tata\ruleforge-evidence-gate` in place, preserving `.env.local` and the Chrome-profile Nano model.
+- App Check on localhost relies on the registered debug token; localhost is not required in the reCAPTCHA Enterprise key's domains.
+- The P3 procedure now performs exactly three diagnostic runs.
+
+**Status:** real Nano on `bcacbd2` is still **NOT TESTED**. P3 is **PROPOSED / NOT EXECUTED**.
