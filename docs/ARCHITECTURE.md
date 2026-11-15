@@ -1,4 +1,15 @@
-# Architecture (proposal, not implemented)
+# Architecture
+
+> **Implementation status (15/11/2026):** components 1–4 below are implemented on `feature/stage2-firebase-ai-logic` (code commit `b7f4c15`). Code map:
+> - `src/ai/cloudProposer.ts`: cloud proposer.
+> - `src/ai/onDeviceClassifier.ts`: on-device classifier.
+> - `src/ai/diagnostic.ts`: Nano diagnostic run.
+> - `src/ai/selection.ts`: ON_DEVICE-only Evidence Gate selection and per-ticket evidence.
+> - `src/core/evidenceGate.ts`: deterministic metrics (unchanged since Stage 1).
+> - `src/ai/evidenceExport.ts`: JSON exports.
+> - `src/ui/stage2.ts`: four-step UI.
+>
+> The local baseline in the data flow is Gemini Nano. The Stage 1 lexical classifier is display-only. Verification status is in `docs/TEST_LOG.md`. Offline execution and the holdout comparison are not yet tested. The text below is the original design.
 
 ## Purpose
 Demonstrate an evidence-gated cycle in which cloud inference improves **instructions** for a local support-ticket classifier. Improvement must be empirically demonstrated; an attractive mock-up is insufficient.

@@ -1,7 +1,6 @@
 # Test log
 
-**Overall status: NOT TESTED**  
-No tests of Firebase AI Logic, Gemini Nano, cloud model calls, accuracy, latency, offline execution, security or UI have been run or independently witnessed for this project.
+**Overall status:** see the dated sections below. The latest is *15/11/2026 — Stage 2 hardening*. The table immediately below is the original pre-implementation test plan, kept unchanged for history.
 
 | Test | Status | Required evidence |
 |---|---|---|
@@ -108,3 +107,59 @@ Note: This audit ran in an isolated environment with restricted npm registry acc
 | Firebase AI Logic / Nano integration | **NOT IMPLEMENTED / NOT TESTED** | Intentionally outside Stage 1 scope |
 
 **Disposition:** V3 resolves the two previously reported source defects and passes the available independent core checks. Accept as **Stage 1 source candidate**, not as fully independently verified production build. Preserve the supplied ZIP and commit source only with a clear provenance/status note. The final laptop verification is `npm ci && npm run typecheck && npm test && npm run build` using Claude Code's actual logs. Fix the stale SETUP guidance while adding source files. Do not begin Firebase Stage 2 without separate approved scope.
+
+
+## 15/11/2026 — Stage 2 (Firebase AI Logic hybrid loop) status after P1/P2 hardening
+
+**Code under test:** branch `feature/stage2-firebase-ai-logic`, code commit `b7f4c15ea718f6ff2cc2f2f63109e60f7bbe9e91` (laptop, Windows 11, Node 24.19.0, Chrome 157.0.8103.52, `firebase` 13.3.0). Runbook for the next hardware session: `docs/NANO_TEST_RUNBOOK.md`. P3 protocol (not implemented): `docs/P3_PROTOCOL.md`.
+
+Status vocabulary: **IMPLEMENTED** · **TESTED WITH FAKES** · **REAL CLOUD VERIFIED** · **REAL NANO VERIFIED ON THE PREVIOUS VERSION** · **NEW VERSION REQUIRES REAL HARDWARE RETEST**.
+
+| Capability | Status | Evidence |
+|---|---|---|
+| Cloud proposer (`ONLY_IN_CLOUD`, strict JSON schema, `inferenceSource` check) | IMPLEMENTED · TESTED WITH FAKES · **REAL CLOUD VERIFIED** (on `64afbcf`) | 15/11/2026, laptop, external Chrome: `gemini-3.5-flash-lite` HTTP 200 in about 2.1 s; 2 schema-valid candidates; SDK-verified `in_cloud`. `gemini-3.8-flash`: request sent, no response in 100 s; owner reports HTTP 503 in Cloud Metrics. The cloud call path is unchanged since. |
+| On-device executor (`ONLY_ON_DEVICE`, no cloud fallback) | IMPLEMENTED · TESTED WITH FAKES · **REAL NANO VERIFIED ON THE PREVIOUS VERSION** | Owner-reported run on Theo's desktop with `64afbcf` (ZIP `RuleForge-Test.zip`): cloud PASS, Nano `ON_DEVICE` PASS, Evidence Gate ran on 15 validation tickets, 2 cloud candidates both FAIL with Macro-F1 Δ 0 and accuracy Δ 0, holdout untouched. **Not witnessed by Claude Code; per-ticket predictions were not recorded** (that version had no per-ticket export). |
+| P1: Nano diagnostic (15 diagnostic tickets) feeds the proposer; lexical errors excluded | IMPLEMENTED · TESTED WITH FAKES · **NEW VERSION REQUIRES REAL HARDWARE RETEST** | Unit tests plus browser harness S1–S5 and S8 |
+| P2: per-ticket gate evidence and JSON exports (validation and diagnostic) | IMPLEMENTED · TESTED WITH FAKES · **NEW VERSION REQUIRES REAL HARDWARE RETEST** | Unit tests plus browser harness S1, S2, S9 and S13 |
+| ON_DEVICE-only Evidence Gate (rejects IN_CLOUD, LOCAL_DETERMINISTIC, missing or mixed sources, incomplete cohorts) | IMPLEMENTED · TESTED WITH FAKES · **NEW VERSION REQUIRES REAL HARDWARE RETEST** | `tests/hardening.test.ts` |
+| Holdout isolation (no code path reads the holdout) | IMPLEMENTED · TESTED WITH FAKES | `assertNoHoldoutContamination` at both boundaries; harness executor saw 0 non-diagnostic/validation tickets |
+| Laptop Nano feasibility | NOT TESTED (no download, by instruction) | `LanguageModel.availability()` = `"downloadable"`; 7.8 GB RAM; Intel UHD integrated GPU, likely below published requirements |
+| Offline on-device inference | NOT TESTED | Stage 3 scope |
+| Final holdout comparison | NOT TESTED | Requires a locked candidate and separate authorisation |
+
+### Laptop verification run (15/11/2026, commit `b7f4c15`)
+| Command | Result |
+|---|---|
+| `npm ci` | exit 0 (npm warns that esbuild's postinstall script is pending approval) |
+| `npm run typecheck` | exit 0 |
+| `npm test` | **86 passed / 86**: Stage 1 `evidenceGate` 16, `stage2` 38, `p1p2` 15, `hardening` 17 (incl. the build-secrecy regression test) |
+| `npm run build` | exit 0. Bundle contains no App Check debug token (checked including the sourcemap) and no harness code |
+| `npm run test:browser` (dev server running) | **74 passed / 74** browser checks: 13 harness scenarios (fake models) plus a no-click load of the real page with 0 requests leaving localhost |
+
+Browser harness scenarios (fakes only, `runMode: SIMULATION_HARNESS`):
+- S1: happy path.
+- S2: zero Nano errors.
+- S3: wrong inference source.
+- S4: mid-batch failure.
+- S5: invalid output.
+- S6: cloud invalid JSON.
+- S7: cloud network failure.
+- S8: diagnostic re-run invalidates downstream results.
+- S9: failed gate re-run removes stale results and export.
+- S10: failed candidate regeneration removes stale candidates and gate.
+- S11: model unavailable.
+- S12: initialisation failure.
+- S13: regressing candidate.
+
+**Not claimed:** no real Nano inference on `b7f4c15`; no real cloud call during these tests; no offline test.
+
+### Defects found and fixed in this pass
+1. **Gate accepted `IN_CLOUD` predictions as local evidence** (`selection.ts`). Now complete, in-order, all-`ON_DEVICE` batches over the full split are required.
+2. **No diagnostic export without a selection.** Added a diagnostic-only export, including the zero-error case.
+3. **Stale UI state:** a failed gate re-run left the old gate results and their export visible; a failed candidate regeneration left the old candidates marked done; there were no RUNNING or FAILED step states; exports stayed clickable while busy. Fixed: steps now show READY / RUNNING / COMPLETE / FAILED / UNAVAILABLE, and a re-run or failure discards everything derived from that step.
+4. **Production build inlined every `VITE_*` value, including the App Check debug token** (present since `2f981e3`). `dist` was never committed or deployed. Fixed with explicit env keys and a dev-only token, plus a regression test.
+5. **The workflow sat below the fold** (steps started at 987 px on a 768 px viewport). Stage 2 is now mounted under the dataset header (the steps end at 578 px).
+
+### Known, not fixed (out of scope)
+- `npm audit`: 4 high findings in runtime dependencies, all in `@firebase/firestore` / `@grpc/grpc-js`, which this app does not import, so Firestore is not in the bundle. 6 more are in dev tooling (vite, vitest, esbuild); the dev server binds to localhost only. Upgrades were deferred to avoid unrelated changes.
+- Exports do not include per-prediction latency. Time steps manually (runbook §11).
