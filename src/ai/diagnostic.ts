@@ -1,5 +1,5 @@
 import { classifyBatch } from '../core/baselineClassifier';
-import { assertNoHoldoutContamination } from '../core/dataset';
+import { assertNoHoldoutContamination, getDiagnosticTickets } from '../core/dataset';
 import { evaluatePredictions } from '../core/evidenceGate';
 import type {
   DiagnosticTicket,
@@ -10,7 +10,7 @@ import type {
 } from '../core/types';
 import type { DiagnosticError } from './cloudProposer';
 import { AiIntegrationError } from './errors';
-import { toEvidence, type PredictionEvidence } from './selection';
+import { assertCompleteCohort, assertOnDeviceBatch, toEvidence, type PredictionEvidence } from './selection';
 
 /**
  * Registry of error lists produced by a completed, source-verified ON_DEVICE diagnostic run.
@@ -54,9 +54,7 @@ export async function runNanoDiagnostic(
   now: () => Date = () => new Date()
 ): Promise<NanoDiagnosticRun> {
   assertNoHoldoutContamination(tickets, 'rule-generation'); // diagnostic split only
-  if (tickets.length === 0) {
-    throw new AiIntegrationError('INPUT_REJECTED', 'No diagnostic tickets supplied.', 'Nothing to run.');
-  }
+  assertCompleteCohort(tickets, getDiagnosticTickets().map((t) => t.id), 'diagnostic');
 
   let preds;
   try {
@@ -70,25 +68,7 @@ export async function runNanoDiagnostic(
     );
   }
 
-  if (preds.length !== tickets.length) {
-    throw new AiIntegrationError(
-      'INVALID_RESPONSE',
-      `Incomplete diagnostic batch: ${preds.length}/${tickets.length} predictions.`,
-      'Retry the diagnostic run.'
-    );
-  }
-  preds.forEach((p, i) => {
-    if (p.ticketId !== tickets[i].id) {
-      throw new AiIntegrationError('INVALID_RESPONSE', `Prediction order mismatch at index ${i}.`, 'Retry.');
-    }
-    if (p.source !== 'ON_DEVICE') {
-      throw new AiIntegrationError(
-        'SOURCE_MISMATCH',
-        `Prediction ${p.ticketId} reported source ${p.source}; ON_DEVICE required. Diagnostic run discarded.`,
-        'No fallback is performed.'
-      );
-    }
-  });
+  assertOnDeviceBatch(tickets, preds);
 
   const evaluation = evaluatePredictions(tickets, preds);
   const results: NanoDiagnosticTicketResult[] = [];

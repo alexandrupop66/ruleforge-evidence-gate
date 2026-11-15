@@ -1,5 +1,5 @@
 import { classifyBatch } from '../core/baselineClassifier';
-import { assertNoHoldoutContamination } from '../core/dataset';
+import { assertNoHoldoutContamination, getValidationTickets } from '../core/dataset';
 import { evaluatePredictions, runEvidenceGate } from '../core/evidenceGate';
 import type {
   ClassificationPrediction,
@@ -106,17 +106,57 @@ export function buildComparisons(
   );
 }
 
-/** Predictions must come from a real model; the deterministic stub cannot validate rules. */
-export function assertRealPredictions(preds: readonly ClassificationPrediction[]): void {
-  for (const p of preds) {
-    if (p.source !== 'ON_DEVICE' && p.source !== 'IN_CLOUD') {
+/** The evaluated tickets must be exactly the full split (no subset, no extras, no duplicates). */
+export function assertCompleteCohort(
+  tickets: readonly { id: string }[],
+  expectedIds: readonly string[],
+  splitName: 'diagnostic' | 'validation'
+): void {
+  const expected = new Set(expectedIds);
+  const got = new Set(tickets.map((t) => t.id));
+  const complete =
+    tickets.length === expectedIds.length && got.size === expected.size && [...got].every((id) => expected.has(id));
+  if (!complete) {
+    throw new AiIntegrationError(
+      'INPUT_REJECTED',
+      `Incomplete ${splitName} cohort: expected all ${expectedIds.length} ${splitName} tickets, got ${tickets.length}.`,
+      `Run on the full ${splitName} split.`
+    );
+  }
+}
+
+/**
+ * Local Evidence Gate / Nano diagnostic rule: every prediction must be a complete, in-order,
+ * SDK-verified ON_DEVICE result. IN_CLOUD, LOCAL_DETERMINISTIC, missing and mixed sources are rejected,
+ * so a cloud fallback can never be counted as local inference.
+ */
+export function assertOnDeviceBatch(
+  tickets: readonly { id: string }[],
+  preds: readonly ClassificationPrediction[]
+): void {
+  if (preds.length !== tickets.length) {
+    throw new AiIntegrationError(
+      'INVALID_RESPONSE',
+      `Incomplete evaluation: ${preds.length}/${tickets.length} predictions.`,
+      'Re-run the step. Partial results are never used.'
+    );
+  }
+  preds.forEach((p, i) => {
+    if (p.ticketId !== tickets[i].id) {
       throw new AiIntegrationError(
-        'INPUT_REJECTED',
-        `Prediction ${p.ticketId} has source ${p.source}; only real ON_DEVICE/IN_CLOUD predictions may be used to gate rules.`,
-        'Use a real executor. Simulated results are never presented as AI inference.'
+        'INVALID_RESPONSE',
+        `Prediction order mismatch at index ${i}: expected ${tickets[i].id}, got ${p.ticketId}.`,
+        'Re-run the step.'
       );
     }
-  }
+    if (p.source !== 'ON_DEVICE') {
+      throw new AiIntegrationError(
+        'SOURCE_MISMATCH',
+        `Prediction ${p.ticketId} has source ${String(p.source)}; only ON_DEVICE predictions are accepted. Batch discarded.`,
+        'No cloud or simulated result is accepted as local inference.'
+      );
+    }
+  });
 }
 
 /**
@@ -131,15 +171,19 @@ export async function selectCandidateOnValidation(
   executor: TicketClassifier
 ): Promise<SelectionResult> {
   assertNoHoldoutContamination(validationTickets, 'candidate-selection');
+  assertCompleteCohort(validationTickets, getValidationTickets().map((t) => t.id), 'validation');
+  if (candidates.length === 0) {
+    throw new AiIntegrationError('INPUT_REJECTED', 'No candidates to evaluate.', 'Generate cloud candidates first.');
+  }
 
   const basePreds = await classifyBatch(validationTickets, executor, baselineRule);
-  assertRealPredictions(basePreds);
+  assertOnDeviceBatch(validationTickets, basePreds);
   const baseEval = evaluatePredictions(validationTickets, basePreds);
 
   const outcomes: CandidateGateOutcome[] = [];
   for (const rule of candidates) {
     const preds = await classifyBatch(validationTickets, executor, rule);
-    assertRealPredictions(preds);
+    assertOnDeviceBatch(validationTickets, preds);
     const gate = runEvidenceGate(baseEval, evaluatePredictions(validationTickets, preds));
     outcomes.push({ rule, gate, comparisons: buildComparisons(validationTickets, basePreds, preds) });
   }

@@ -7,7 +7,7 @@ import { mapInferenceSource, verifyInferenceSource } from '../src/ai/inferenceSo
 import { OnDeviceClassifier, type BrowserEnv, type OnDeviceModelLike } from '../src/ai/onDeviceClassifier';
 import { validateProposalJson } from '../src/ai/proposalSchema';
 import { runNanoDiagnostic } from '../src/ai/diagnostic';
-import { assertRealPredictions, selectCandidateOnValidation } from '../src/ai/selection';
+import { assertOnDeviceBatch, selectCandidateOnValidation } from '../src/ai/selection';
 import { LexicalBaselineClassifier } from '../src/core/baselineClassifier';
 import {
   DatasetIntegrityError,
@@ -186,9 +186,9 @@ describe('Holdout isolation', () => {
   it('refuses to gate on simulated (LOCAL_DETERMINISTIC) predictions', async () => {
     await expect(
       selectCandidateOnValidation(RULE, [RULE], getValidationTickets(), new LexicalBaselineClassifier())
-    ).rejects.toMatchObject({ kind: 'INPUT_REJECTED' });
-    const sim: ClassificationPrediction = { ticketId: 'x', rawOutput: 'A', latencyMs: 0, source: 'LOCAL_DETERMINISTIC' };
-    expect(() => assertRealPredictions([sim])).toThrowError(AiIntegrationError);
+    ).rejects.toMatchObject({ kind: 'SOURCE_MISMATCH' });
+    const sim: ClassificationPrediction = { ticketId: 'VAL-01', rawOutput: 'A', latencyMs: 0, source: 'LOCAL_DETERMINISTIC' };
+    expect(() => assertOnDeviceBatch([{ id: 'VAL-01' }], [sim])).toThrowError(AiIntegrationError);
   });
 });
 

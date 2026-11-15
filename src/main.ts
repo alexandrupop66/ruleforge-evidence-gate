@@ -65,15 +65,16 @@ async function renderStage1Diagnostics(): Promise<void> {
       <p>Misclassified Diagnostic IDs: <code>${diagEval.misclassifiedTicketIds.join(', ') || 'None'}</code></p>
     </div>
     <div class="card">
-      <h2>Validation Split Baseline (N = ${valEval.totalTickets})</h2>
+      <h2>Stage 1 Lexical Validation Baseline — LOCAL_DETERMINISTIC, display only (N = ${valEval.totalTickets})</h2>
       <p>Accuracy: <strong>${(valEval.accuracy * 100).toFixed(1)}%</strong> (${valEval.correctCount}/${valEval.totalTickets}) | Macro-F1: <strong>${valEval.macroF1.toFixed(3)}</strong></p>
     </div>
   `;
 
-  // Stage 2: the Stage 1 lexical results above are display-only. The cloud proposer is fed
-  // exclusively by the on-device (Nano) diagnostic workflow mounted below.
+  // Stage 2: the Stage 1 lexical results are display-only. The cloud proposer is fed exclusively by
+  // the on-device (Nano) diagnostic workflow. It is mounted directly under the dataset header so the
+  // four-step workflow is visible without scrolling past the Stage 1 tables.
   const stage2Host = document.createElement('div');
-  app.appendChild(stage2Host);
+  app.insertBefore(stage2Host, app.children[1] ?? null);
   mountStage2(stage2Host, INITIAL_RULE);
 }
 

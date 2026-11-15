@@ -204,7 +204,7 @@ describe('P2 — JSON export integrity', () => {
 
   it('contains candidate ids, cohort fingerprint, metrics and per-ticket evidence consistent with the selection', async () => {
     const { sel, run } = await sample();
-    const ex = buildEvidenceExport(sel, run, () => new Date('2026-11-15T12:00:00Z'));
+    const ex = buildEvidenceExport(sel, run, 'REAL_FIREBASE', () => new Date('2026-11-15T12:00:00Z'));
     const parsed = JSON.parse(serializeEvidenceExport(ex));
     expect(parsed.schemaVersion).toBe('ruleforge.evidence.v1');
     expect(parsed.exportedAtIso).toBe('2026-11-15T12:00:00.000Z');
@@ -226,7 +226,7 @@ describe('P2 — JSON export integrity', () => {
     process.env.VITE_FIREBASE_API_KEY = 'CANARY_API_KEY_VALUE';
     process.env.VITE_APPCHECK_DEBUG_TOKEN = 'CANARY_DEBUG_TOKEN';
     const { sel, run } = await sample();
-    const text = serializeEvidenceExport(buildEvidenceExport(sel, run));
+    const text = serializeEvidenceExport(buildEvidenceExport(sel, run, 'REAL_FIREBASE'));
     for (const bad of ['LEAK_ME_NOW', 'LEAK_ME_TOO', 'CANARY_API_KEY_VALUE', 'CANARY_DEBUG_TOKEN', 'apiKey', 'VITE_', 'secret']) {
       expect(text).not.toContain(bad);
     }
@@ -237,6 +237,6 @@ describe('P2 — JSON export integrity', () => {
 
   it('works without a diagnostic run (diagnostic: null)', async () => {
     const { sel } = await sample();
-    expect(buildEvidenceExport(sel, null).diagnostic).toBeNull();
+    expect(buildEvidenceExport(sel, null, 'REAL_FIREBASE').diagnostic).toBeNull();
   });
 });
