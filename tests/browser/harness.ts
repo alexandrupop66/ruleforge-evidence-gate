@@ -8,7 +8,7 @@
  *   prep=ok|unavailable|fail     diagErrors=N (first N diagnostic tickets answered wrongly, default 3)
  *   diagInvalid=i  diagSource=i (answers in_cloud)  diagFail=i (throws)   — i = ticket index 0..14
  *   cloud=two|one|badjson|fail   gate=improve|same|regress   gateFail=k (throws on k-th call of a gate attempt)
- *   diagFailAttempt / cloudFailAttempt / gateFailAttempt = n  (apply the injected failure only on attempt n)
+ *   prepFailAttempt / diagFailAttempt / cloudFailAttempt / gateFailAttempt = n  (apply the injected failure only on attempt n)
  *   delay=ms per model call (default 25)
  */
 import { CloudRuleProposer, type GenerativeModelLike } from '../../src/ai/cloudProposer';
@@ -52,10 +52,12 @@ let gateAttempt = 0;
 let gateCallInAttempt = 0;
 let cloudAttempt = 0;
 
+let prepAttempt = 0;
 const device: OnDeviceModelLike = {
   initializeDeviceModel: async (onProgress) => {
+    prepAttempt++;
     await sleep(DELAY);
-    if (str('prep', 'ok') === 'fail') throw new Error('Simulated initialisation failure');
+    if (str('prep', 'ok') === 'fail' && appliesOn('prepFailAttempt', prepAttempt)) throw new Error('Simulated initialisation failure');
     onProgress?.(1);
   },
   generateContent: async (prompt) => {

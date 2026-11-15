@@ -129,8 +129,19 @@ export function mountStage2(host: HTMLElement, baselineRule: RuleSet, deps: Stag
   }
 
   async function prepareOnDevice(): Promise<void> {
-    start('prep', 'Preparing on-device model (may download)...');
+    // A (re-)prepared model invalidates all evidence produced with the previous model instance:
+    // discard it before starting, so neither a failed nor a successful re-preparation can leave old
+    // diagnostic results, candidates, gate results or exports available. A fresh diagnostic is required.
     onDevice = null;
+    state.nanoRun = null;
+    state.candidates = [];
+    state.selection = null;
+    state.phase.diag = 'IDLE';
+    state.phase.gen = 'IDLE';
+    state.phase.gate = 'IDLE';
+    state.source = 'LOCAL_DETERMINISTIC';
+    state.sourceNote = 'No current AI results. Previous results (if any) were discarded; run the Nano diagnostic.';
+    start('prep', 'Preparing on-device model (may download)...');
     try {
       const c = deps.createOnDeviceClassifier();
       await c.prepare((p) => {

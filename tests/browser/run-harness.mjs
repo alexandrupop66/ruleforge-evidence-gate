@@ -223,6 +223,38 @@ await scenario('S13 candidate regresses', '?gate=regress&cloud=one', async () =>
   check(/0 improved, 2 regressed/.test(s.body) && /Selected: none/.test(s.body), 'regressions shown, nothing selected');
 });
 
+const noStaleEvidence = (s) =>
+  s.btn.exportDiag === 'absent' && s.btn.exportVal === 'absent' && /No diagnostic results\./.test(s.body) &&
+  /No candidates\./.test(s.body) && /No gate results\./.test(s.body);
+
+await scenario('S14 successful re-preparation after a full workflow requires a fresh diagnostic', '', async () => {
+  await step('btn-prep'); await step('btn-diag'); await step('btn-gen');
+  let s = await step('btn-gate');
+  check(s.status.gate.startsWith('COMPLETE') && s.btn.exportVal === 'enabled', 'first full workflow complete');
+  s = await step('btn-prep');
+  check(s.status.prep.startsWith('COMPLETE'), 're-preparation complete');
+  check(s.badge === 'LOCAL_DETERMINISTIC' && !/Gate predictions produced/.test(s.body), 'badge no longer describes discarded AI results');
+  check(noStaleEvidence(s), 'previous diagnostic, candidates, gate results and both exports discarded');
+  check(s.status.diag === 'READY' && s.btn.diag === 'enabled', 'diagnostic READY again (fresh run required)');
+  check(s.status.gen.startsWith('LOCKED') && s.btn.gen === 'disabled', 'cloud generation locked until a fresh diagnostic');
+  check(s.status.gate.startsWith('LOCKED') && s.btn.gate === 'disabled', 'gate locked');
+  const callsBefore = s.harness.cloudCalls;
+  s = await step('btn-diag');
+  check(s.status.diag.startsWith('COMPLETE') && s.status.gen === 'READY', 'fresh diagnostic unlocks cloud generation');
+  check(s.harness.cloudCalls === callsBefore, 'no cloud call happened during re-preparation');
+});
+
+await scenario('S15 failed re-preparation after a full workflow leaves no exportable evidence', '?prep=fail&prepFailAttempt=2', async () => {
+  await step('btn-prep'); await step('btn-diag'); await step('btn-gen');
+  let s = await step('btn-gate');
+  check(s.status.gate.startsWith('COMPLETE') && s.btn.exportDiag === 'enabled' && s.btn.exportVal === 'enabled', 'first full workflow complete with both exports');
+  s = await step('btn-prep');
+  check(s.status.prep.startsWith('UNAVAILABLE') && /ON_DEVICE_UNAVAILABLE/.test(s.error ?? ''), 're-preparation failed and is reported');
+  check(noStaleEvidence(s), 'no old diagnostic, candidates, gate results or exports remain');
+  check(['diag', 'gen', 'gate'].every((k) => s.btn[k] === 'disabled'), 'steps 2-4 disabled');
+  check(s.status.diag.startsWith('LOCKED') && s.status.gen.startsWith('LOCKED') && s.status.gate.startsWith('LOCKED'), 'steps 2-4 LOCKED');
+});
+
 // Real application page: load only (no clicks) — must make no external request.
 current = 'R1 real page load (index.html), no clicks';
 await open(`${ORIGIN}/`);
