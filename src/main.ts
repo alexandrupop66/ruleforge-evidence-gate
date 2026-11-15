@@ -7,7 +7,6 @@ import {
 import { evaluatePredictions } from './core/evidenceGate';
 import { RuleSet, TICKET_CATEGORIES } from './core/types';
 import { mountStage2 } from './ui/stage2';
-import type { DiagnosticError } from './ai/cloudProposer';
 
 const INITIAL_RULE: RuleSet = {
   id: 'rule-v0',
@@ -53,7 +52,7 @@ async function renderStage1Diagnostics(): Promise<void> {
       <p>Dataset verified: <strong>${counts.total} tickets</strong> (Diagnostic: ${counts.diagnostic} | Validation: ${counts.validation} | Lockbox Holdout: ${counts.holdout} untouched)</p>
     </div>
     <div class="card">
-      <h2>Diagnostic Split Baseline (N = ${diagEval.totalTickets})</h2>
+      <h2>Stage 1 Lexical Diagnostic Baseline — LOCAL_DETERMINISTIC, display only (N = ${diagEval.totalTickets})</h2>
       <p>Accuracy: <strong>${(diagEval.accuracy * 100).toFixed(1)}%</strong> (${diagEval.correctCount}/${diagEval.totalTickets}) | Macro-F1: <strong>${diagEval.macroF1.toFixed(3)}</strong> | Invalid Outputs: <strong>${diagEval.invalidOutputCount}</strong></p>
       <table>
         <thead>
@@ -71,17 +70,11 @@ async function renderStage1Diagnostics(): Promise<void> {
     </div>
   `;
 
-  // Stage 2: errors of the local baseline on the diagnostic split (the only data the proposer may see).
-  const predById = new Map(diagPreds.map((p) => [p.ticketId, p]));
-  const diagnosticErrors: DiagnosticError[] = [];
-  for (const t of diagTickets) {
-    const p = predById.get(t.id);
-    const predicted = p?.parsedCategory ?? 'INVALID_OUTPUT';
-    if (predicted !== t.expectedCategory) diagnosticErrors.push({ ticket: t, predicted });
-  }
+  // Stage 2: the Stage 1 lexical results above are display-only. The cloud proposer is fed
+  // exclusively by the on-device (Nano) diagnostic workflow mounted below.
   const stage2Host = document.createElement('div');
   app.appendChild(stage2Host);
-  mountStage2(stage2Host, INITIAL_RULE, diagnosticErrors);
+  mountStage2(stage2Host, INITIAL_RULE);
 }
 
 void renderStage1Diagnostics();

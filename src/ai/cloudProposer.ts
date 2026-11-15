@@ -1,6 +1,7 @@
 import { assertNoHoldoutContamination } from '../core/dataset';
 import type { DiagnosticTicket, RuleProposer, RuleSet, TicketCategory } from '../core/types';
 import { TICKET_CATEGORIES } from '../core/types';
+import { isNanoDiagnosticErrorList } from './diagnostic';
 import { AiIntegrationError, classifyFirebaseError } from './errors';
 import { verifyInferenceSource } from './inferenceSource';
 import { validateProposalJson } from './proposalSchema';
@@ -64,6 +65,15 @@ export class CloudRuleProposer implements RuleProposer {
     currentRule: RuleSet,
     diagnosticErrors: ReadonlyArray<DiagnosticError>
   ): Promise<readonly CloudRuleCandidate[]> {
+    // Only error lists produced by a completed ON_DEVICE (Nano) diagnostic run are accepted.
+    // Lexical-baseline errors or any hand-built list are rejected here.
+    if (!isNanoDiagnosticErrorList(diagnosticErrors)) {
+      throw new AiIntegrationError(
+        'INPUT_REJECTED',
+        'Diagnostic errors must come from a completed on-device (Nano) diagnostic run.',
+        'Run the Nano diagnostic first. Lexical-baseline errors are never used for rule optimisation.'
+      );
+    }
     // Input boundary: only diagnostic split may reach the cloud. Throws on holdout/validation.
     assertNoHoldoutContamination(
       diagnosticErrors.map((e) => e.ticket),

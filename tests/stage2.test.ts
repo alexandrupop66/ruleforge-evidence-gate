@@ -6,6 +6,7 @@ import { AiIntegrationError, classifyFirebaseError } from '../src/ai/errors';
 import { mapInferenceSource, verifyInferenceSource } from '../src/ai/inferenceSource';
 import { OnDeviceClassifier, type BrowserEnv, type OnDeviceModelLike } from '../src/ai/onDeviceClassifier';
 import { validateProposalJson } from '../src/ai/proposalSchema';
+import { runNanoDiagnostic } from '../src/ai/diagnostic';
 import { assertRealPredictions, selectCandidateOnValidation } from '../src/ai/selection';
 import { LexicalBaselineClassifier } from '../src/core/baselineClassifier';
 import {
@@ -27,7 +28,21 @@ const GOOD_JSON = JSON.stringify({
     { systemInstruction: 'Prefer BILLING_DISPUTE when money or invoices are mentioned.', rationale: 'Fixes billing misses.' }
   ]
 });
-const diagErrors = () => getDiagnosticTickets().slice(0, 3).map((t) => ({ ticket: t, predicted: 'TECHNICAL_OUTAGE' as const }));
+/** Registered error list from a (fake, injected) ON_DEVICE diagnostic run with `n` wrong predictions. */
+async function nanoErrors(n = 3) {
+  const tickets = getDiagnosticTickets();
+  const wrongIds = new Set(tickets.slice(0, n).map((t) => t.text));
+  const byText = new Map(tickets.map((t) => [t.text, t.expectedCategory]));
+  const exec: TicketClassifier = {
+    classify: async (text) => ({
+      rawOutput: wrongIds.has(text) ? 'TECHNICAL_OUTAGE' : byText.get(text)!,
+      latencyMs: 1,
+      source: 'ON_DEVICE'
+    })
+  };
+  const run = await runNanoDiagnostic(tickets, exec, RULE);
+  return run.errors;
+}
 
 function fakeCloud(text: string, ...rest: [source?: unknown]): GenerativeModelLike {
   // rest.length === 0 -> default in_cloud; an explicit undefined means "SDK reported no source".
@@ -80,11 +95,11 @@ describe('Cloud response validation', () => {
   });
   it('proposer surfaces malformed JSON as INVALID_RESPONSE and returns nothing', async () => {
     const p = new CloudRuleProposer(fakeCloud('not json'), 'm');
-    await expect(p.proposeCandidates(RULE, diagErrors())).rejects.toMatchObject({ kind: 'INVALID_RESPONSE' });
+    await expect(p.proposeCandidates(RULE, await nanoErrors())).rejects.toMatchObject({ kind: 'INVALID_RESPONSE' });
   });
   it('returns candidates with provenance (model, parent, diagnostic ids, IN_CLOUD)', async () => {
     const p = new CloudRuleProposer(fakeCloud(GOOD_JSON), 'gemini-test', () => new Date('2026-11-15T00:00:00Z'));
-    const [c] = await p.proposeCandidates(RULE, diagErrors());
+    const [c] = await p.proposeCandidates(RULE, await nanoErrors());
     expect(c.provenance).toMatchObject({ source: 'IN_CLOUD', model: 'gemini-test', parentRuleId: 'rule-v0' });
     expect(c.provenance.diagnosticTicketIds).toHaveLength(3);
     expect(c.id).toBe('rule-v0-cloud-1');
@@ -107,7 +122,7 @@ describe('Inference source verification (real SDK values)', () => {
   it('proposer discards a response whose source is on_device or missing', async () => {
     for (const src of ['on_device', undefined, 'weird']) {
       const p = new CloudRuleProposer(fakeCloud(GOOD_JSON, src), 'm');
-      await expect(p.proposeCandidates(RULE, diagErrors())).rejects.toMatchObject({ kind: 'SOURCE_MISMATCH' });
+      await expect(p.proposeCandidates(RULE, await nanoErrors())).rejects.toMatchObject({ kind: 'SOURCE_MISMATCH' });
     }
   });
 });
@@ -126,7 +141,7 @@ describe('Firebase / App Check / connectivity errors', () => {
     [new Error('boom'), 'UNKNOWN']
   ])('maps %# to %s through the proposer', async (err, kind) => {
     const p = new CloudRuleProposer(failing(err), 'm');
-    await expect(p.proposeCandidates(RULE, diagErrors())).rejects.toMatchObject({ kind });
+    await expect(p.proposeCandidates(RULE, await nanoErrors())).rejects.toMatchObject({ kind });
   });
   it('classifyFirebaseError passes typed errors through', () => {
     const e = new AiIntegrationError('CONFIG_MISSING', 'm', 'r');
@@ -135,18 +150,19 @@ describe('Firebase / App Check / connectivity errors', () => {
 });
 
 describe('Holdout isolation', () => {
-  it('proposer rejects holdout and validation tickets (only diagnostic allowed)', async () => {
+  it('diagnostic run rejects holdout and validation tickets; proposer rejects hand-built lists', async () => {
+    const exec: TicketClassifier = { classify: async () => ({ rawOutput: 'BILLING_DISPUTE', latencyMs: 1, source: 'ON_DEVICE' }) };
+    await expect(runNanoDiagnostic(getHoldoutTickets() as never, exec, RULE)).rejects.toThrowError(DatasetIntegrityError);
+    await expect(runNanoDiagnostic(getValidationTickets() as never, exec, RULE)).rejects.toThrowError(DatasetIntegrityError);
     const p = new CloudRuleProposer(fakeCloud(GOOD_JSON), 'm');
     const hold = getHoldoutTickets()[0] as never;
-    const val = getValidationTickets()[0] as never;
-    await expect(p.proposeCandidates(RULE, [{ ticket: hold, predicted: 'BILLING_DISPUTE' }])).rejects.toThrowError(DatasetIntegrityError);
-    await expect(p.proposeCandidates(RULE, [{ ticket: val, predicted: 'BILLING_DISPUTE' }])).rejects.toThrowError(DatasetIntegrityError);
+    await expect(p.proposeCandidates(RULE, [{ ticket: hold, predicted: 'BILLING_DISPUTE' }])).rejects.toMatchObject({ kind: 'INPUT_REJECTED' });
   });
-  it('prompt contains only the supplied diagnostic examples and no holdout text', () => {
-    const prompt = buildProposalPrompt(RULE, diagErrors());
+  it('prompt contains only the supplied diagnostic examples and no holdout text', async () => {
+    const prompt = buildProposalPrompt(RULE, await nanoErrors());
     for (const h of getHoldoutTickets()) expect(prompt).not.toContain(h.text);
     for (const v of getValidationTickets()) expect(prompt).not.toContain(v.text);
-    for (const e of diagErrors()) expect(prompt).toContain(e.ticket.id);
+    for (const e of await nanoErrors()) expect(prompt).toContain(e.ticket.id);
   });
   it('candidate selection rejects holdout and diagnostic tickets', async () => {
     const exec: TicketClassifier = new LexicalBaselineClassifier();
