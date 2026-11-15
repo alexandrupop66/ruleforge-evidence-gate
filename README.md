@@ -1,6 +1,6 @@
 # RuleForge | Evidence Gate
 
-**Status:** DOCUMENTED / NOT IMPLEMENTED / NOT TESTED  
+**Status:** Stage 1 deterministic core IMPLEMENTED (GitHub commit `b35dea8`); Stage 2 Firebase AI Logic integration APPROVED on 15/11/2026 but NOT IMPLEMENTED / NOT TESTED yet.  
 **Competition:** #BuildHybridAI 2026 (Firebase)  
 **Submission target:** 30 November 2026, 22:00 GMT (verify against the official rules before submission)  
 **Development:** solo; browser-first (Web/Chrome)  
@@ -38,7 +38,7 @@ Show a baseline result from a reproducible run, a cloud-proposed rule change, th
 - [Next steps](docs/NEXT_STEPS.md)
 
 ## Current evidence
-Only feasibility analyses and plans exist. There is **no application code, deployment, measured performance, real Firebase inference, or verified Nano model version** yet.
+Stage 1 source is present: Vanilla TypeScript + Vite diagnostic UI, 60-ticket synthetic dataset, strict parser and deterministic Evidence Gate. Independent core adversarial tests passed 14/14; Claude Code reported laptop Vitest 16/16 and successful typecheck/build, without captured CI logs. There is **no Firebase integration, no real cloud/Nano inference, no deployment, and no verified on-device model version** yet. See `docs/TEST_LOG.md` for the evidence boundary.
 
 ## Collaboration
-Gemini proposes architecture and implementation; ChatGPT audits evidence and maintains approved project documentation; the owner approves new builds, configuration changes, external disclosures and financial actions. Do not claim a test passed without reproducible logs.
+Claude Code + Opus executes the approved laptop implementation and its tests; ChatGPT prepares prompts, audits evidence and maintains project documentation; the owner approves new scopes, deployments, external disclosures and financial actions. Do not claim a test passed without reproducible logs.
