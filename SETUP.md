@@ -32,6 +32,6 @@ Open `http://localhost:5173` in Chrome to view the Stage 1 Diagnostic & Validati
 
 ## Stage 2 — Firebase AI Logic (optional, needs your Firebase project)
 1. Copy `.env.example` to `.env.local` (git-ignored) and fill in the Firebase web app values.
-2. In Firebase Console: enable **Firebase AI Logic** with the **Gemini Developer API** (no billing / Spark plan only) and register **App Check** (reCAPTCHA v3).
+2. In Firebase Console: enable **Firebase AI Logic** with the **Gemini Developer API** (no billing / Spark plan only) and register **App Check** (reCAPTCHA Enterprise).
 3. Run `npm run dev`, open `http://localhost:5173`, copy the App Check debug token printed in the browser console into Console > App Check > Manage debug tokens. Never commit it.
 4. Click **Generate cloud candidates**. On-device inference requires desktop Chrome with built-in AI and is NOT TESTED.

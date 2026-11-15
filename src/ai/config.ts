@@ -11,7 +11,7 @@ export interface FirebaseWebConfig {
 
 export interface AppConfig {
   readonly firebase: FirebaseWebConfig;
-  /** reCAPTCHA v3 site key (public). Optional on localhost where the debug token is used. */
+  /** reCAPTCHA Enterprise site key (public). Optional on localhost where the debug token is used. */
   readonly appCheckSiteKey: string;
   readonly cloudModel: string;
 }

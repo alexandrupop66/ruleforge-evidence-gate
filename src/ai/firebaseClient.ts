@@ -1,5 +1,5 @@
 import { initializeApp, type FirebaseApp } from 'firebase/app';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-check';
 import { getAI, getGenerativeModel, GoogleAIBackend, InferenceMode } from 'firebase/ai';
 import type { AppConfig } from './config';
 import type { GenerativeModelLike } from './cloudProposer';
@@ -28,7 +28,7 @@ export function initFirebase(config: AppConfig, debugToken?: string): FirebaseSe
 
   const app = initializeApp({ ...config.firebase });
   initializeAppCheck(app, {
-    provider: new ReCaptchaV3Provider(config.appCheckSiteKey),
+    provider: new ReCaptchaEnterpriseProvider(config.appCheckSiteKey),
     isTokenAutoRefreshEnabled: true
   });
   const ai = getAI(app, { backend: new GoogleAIBackend() });
