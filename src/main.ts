@@ -6,6 +6,8 @@ import {
 } from './core/dataset';
 import { evaluatePredictions } from './core/evidenceGate';
 import { RuleSet, TICKET_CATEGORIES } from './core/types';
+import { mountStage2 } from './ui/stage2';
+import type { DiagnosticError } from './ai/cloudProposer';
 
 const INITIAL_RULE: RuleSet = {
   id: 'rule-v0',
@@ -47,7 +49,7 @@ async function renderStage1Diagnostics(): Promise<void> {
   app.innerHTML = `
     <div class="card">
       <h1>RuleForge — Stage 1 Core Foundation</h1>
-      <p><span class="badge">Execution Source: LOCAL_DETERMINISTIC (No Firebase Connected Yet)</span></p>
+      <p><span class="badge">Baseline Execution Source: LOCAL_DETERMINISTIC (local lexical stub, not AI)</span></p>
       <p>Dataset verified: <strong>${counts.total} tickets</strong> (Diagnostic: ${counts.diagnostic} | Validation: ${counts.validation} | Lockbox Holdout: ${counts.holdout} untouched)</p>
     </div>
     <div class="card">
@@ -68,6 +70,18 @@ async function renderStage1Diagnostics(): Promise<void> {
       <p>Accuracy: <strong>${(valEval.accuracy * 100).toFixed(1)}%</strong> (${valEval.correctCount}/${valEval.totalTickets}) | Macro-F1: <strong>${valEval.macroF1.toFixed(3)}</strong></p>
     </div>
   `;
+
+  // Stage 2: errors of the local baseline on the diagnostic split (the only data the proposer may see).
+  const predById = new Map(diagPreds.map((p) => [p.ticketId, p]));
+  const diagnosticErrors: DiagnosticError[] = [];
+  for (const t of diagTickets) {
+    const p = predById.get(t.id);
+    const predicted = p?.parsedCategory ?? 'INVALID_OUTPUT';
+    if (predicted !== t.expectedCategory) diagnosticErrors.push({ ticket: t, predicted });
+  }
+  const stage2Host = document.createElement('div');
+  app.appendChild(stage2Host);
+  mountStage2(stage2Host, INITIAL_RULE, diagnosticErrors);
 }
 
 void renderStage1Diagnostics();
