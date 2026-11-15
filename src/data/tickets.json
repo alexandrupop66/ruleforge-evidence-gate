@@ -1,0 +1,362 @@
+[
+  {
+    "id": "DIAG-01",
+    "split": "diagnostic",
+    "text": "I was charged $49.99 twice on my Visa ending in 4012 this morning for the same monthly invoice. Please refund the duplicate charge immediately.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "DIAG-02",
+    "split": "diagnostic",
+    "text": "My invoice includes a $15 'Enterprise Add-on' fee that I never enabled or agreed to. Keep my account active, just remove this unauthorized fee and credit me.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "DIAG-03",
+    "split": "diagnostic",
+    "text": "Your checkout page threw a 502 error yesterday when I updated my card, so I clicked submit three times and now I have three pending $29 charges on my statement.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "DIAG-04",
+    "split": "diagnostic",
+    "text": "I applied promo code FALL40 at checkout and the preview showed $18, but my bank card was billed the full $30 rate.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "DIAG-05",
+    "split": "diagnostic",
+    "text": "Please cancel my Pro subscription immediately and turn off auto-renew so I am not billed next month. We have finished our seasonal project.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "DIAG-06",
+    "split": "diagnostic",
+    "text": "Because the export module crashed twice this week, our team decided to switch to another vendor. Terminate our subscription at the end of the current billing cycle.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "DIAG-07",
+    "split": "diagnostic",
+    "text": "I signed up for the 7-day trial yesterday, and I do not want it converting into a paid plan on Friday. Cancel the trial renewal now.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "DIAG-08",
+    "split": "diagnostic",
+    "text": "Where is the button to close my subscription permanently? I cannot afford the new pricing tier next quarter, so please cancel my plan.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "DIAG-09",
+    "split": "diagnostic",
+    "text": "The production dashboard returns HTTP 503 Service Unavailable across all regions since 09:15 UTC. None of our webhook events are processing.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "DIAG-10",
+    "split": "diagnostic",
+    "text": "Every time I open the Billing Settings tab to download my PDF receipt, the web app freezes with a blank white screen and a TypeError in the console.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "DIAG-11",
+    "split": "diagnostic",
+    "text": "Real-time sync between the Chrome extension and the cloud workspace has completely stopped working after the v2.4 update; requests time out after 30 seconds.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "DIAG-12",
+    "split": "diagnostic",
+    "text": "Our team is paying for the highest tier, yet the CSV import worker has been stuck at 0% for three hours. Fix the stuck background queue.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "DIAG-13",
+    "split": "diagnostic",
+    "text": "I lost my phone at the airport and no longer have my Google Authenticator app or backup codes. How can I reset MFA to log back into my account?",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "DIAG-14",
+    "split": "diagnostic",
+    "text": "My account got locked after five failed password attempts, and the password reset email is not arriving in my inbox so I can log in and cancel my plan.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "DIAG-15",
+    "split": "diagnostic",
+    "text": "Our former IT administrator left the company without transferring ownership of the primary login email, and we are locked out of the admin portal.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "VAL-01",
+    "split": "validation",
+    "text": "You charged me UK VAT of 20% even though our valid VAT exemption certificate is on file. Please issue a tax refund for invoice #INV-9921.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "VAL-02",
+    "split": "validation",
+    "text": "I downgraded from 10 seats to 3 seats two weeks ago, but today's renewal still billed my corporate card for all 10 seats.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "VAL-03",
+    "split": "validation",
+    "text": "Why is there an unexpected $12 currency conversion surcharge on my statement when your pricing page listed £25 GBP flat?",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "VAL-04",
+    "split": "validation",
+    "text": "I cancelled my subscription last month and have the confirmation email, yet my PayPal account was just debited $39 again today. Reverse this charge.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "VAL-05",
+    "split": "validation",
+    "text": "Please discontinue my monthly membership effective immediately and confirm that no recurring charges will occur going forward.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "VAL-06",
+    "split": "validation",
+    "text": "Our company is shutting down at the end of November. Please cancel our annual contract renewal and revoke active seats on Nov 30.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "VAL-07",
+    "split": "validation",
+    "text": "I tried using the self-serve cancellation button in Account Settings, but the modal confirm button is greyed out. Please cancel my subscription manually.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "VAL-08",
+    "split": "validation",
+    "text": "We only needed the tool for a one-off migration audit. Please end our subscription now so it does not auto-renew next Tuesday.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "VAL-09",
+    "split": "validation",
+    "text": "API requests to /v1/classify are failing with 504 Gateway Timeout across all our production keys since 14:00 GMT.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "VAL-10",
+    "split": "validation",
+    "text": "Clicking 'Save Rule' triggers an uncaught RangeError in Chrome 148 and wipes the editor state.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "VAL-11",
+    "split": "validation",
+    "text": "If this database connection error is not fixed soon we might have to cancel next year, because right now none of our agents can load customer records.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "VAL-12",
+    "split": "validation",
+    "text": "SSO login via Okta SAML returns '500 Internal Server Error - Certificate Parser Failed' for every employee in our tenant.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "VAL-13",
+    "split": "validation",
+    "text": "I changed laptops and my passkey no longer works. I need my security key bindings cleared so I can regain access to my workspace.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "VAL-14",
+    "split": "validation",
+    "text": "I cannot log in to view my latest invoice because my email domain expired and the 6-digit verification code is going to that old address.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "VAL-15",
+    "split": "validation",
+    "text": "Someone compromised my password and changed the recovery phone number on my profile; please freeze and restore ownership of my account.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-01",
+    "split": "holdout",
+    "text": "My credit card statement shows two identical charges of $79.00 on November 12th for order #88412. Please refund the extra $79.00.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-02",
+    "split": "holdout",
+    "text": "I was billed for an annual plan ($240) instead of the monthly plan ($24) I selected on the pricing slider. Please refund the $216 difference.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-03",
+    "split": "holdout",
+    "text": "Because the payment gateway timed out, my bank shows an unauthorized $99 hold on top of the settled charge. Please release or credit the duplicate amount.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-04",
+    "split": "holdout",
+    "text": "Your system charged my backup card for $55 overage fees even though our usage dashboard clearly shows we stayed under the 10,000 request quota.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-05",
+    "split": "holdout",
+    "text": "I received a 50% student discount confirmation email, yet my card was just billed the full $40 standard price.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-06",
+    "split": "holdout",
+    "text": "Even though I closed my account in September, you just billed my Amex $19.99 today. Refund this post-cancellation charge immediately.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-07",
+    "split": "holdout",
+    "text": "Invoice #4401 double-counted 5 guest viewers as full paid editors. Please adjust the invoice total and credit the $75 overcharge.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-08",
+    "split": "holdout",
+    "text": "We were promised a $100 SLA service credit after last month's downtime, but it was not deducted from today's automatic card charge.",
+    "expectedCategory": "BILLING_DISPUTE"
+  },
+  {
+    "id": "HOLD-09",
+    "split": "holdout",
+    "text": "Please cancel my recurring subscription right away. I no longer need access to the workspace after this billing period ends.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "HOLD-10",
+    "split": "holdout",
+    "text": "The latency on the local model has been too slow for our workflow, so please terminate our Team subscription and disable future renewals.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "HOLD-11",
+    "split": "holdout",
+    "text": "I want to opt out of my 14-day free trial before my credit card gets billed tomorrow. Please cancel the membership now.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "HOLD-12",
+    "split": "holdout",
+    "text": "Please stop my automatic annual renewal scheduled for December 1st and downgrade our organization to cancelled status.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "HOLD-13",
+    "split": "holdout",
+    "text": "When I click 'Cancel Subscription' in the billing portal, the spinner spins forever. Please process my subscription cancellation on your end.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "HOLD-14",
+    "split": "holdout",
+    "text": "Our department budget was cut for Q1. Please cancel our subscription at the end of the current paid month.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "HOLD-15",
+    "split": "holdout",
+    "text": "I accidentally subscribed to two separate workspaces; please cancel the subscription on workspace ID ws-8832 so it stops renewing.",
+    "expectedCategory": "SUBSCRIPTION_CANCELLATION"
+  },
+  {
+    "id": "HOLD-16",
+    "split": "holdout",
+    "text": "All WebSocket connections to the live telemetry stream are dropping with code 1006 every 10 seconds across our entire office.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "HOLD-17",
+    "split": "holdout",
+    "text": "The PDF invoice generator throws 'Error 500: Font buffer allocation failed' whenever we try to download our billing history.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "HOLD-18",
+    "split": "holdout",
+    "text": "Search indexing is completely broken in our project; newly created tickets do not appear in search results even after two hours.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "HOLD-19",
+    "split": "holdout",
+    "text": "Our production webhook endpoint is receiving corrupted, truncated JSON payloads from your servers since midnight UTC.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "HOLD-20",
+    "split": "holdout",
+    "text": "This is ridiculous—we pay $500 a month and the entire dashboard is down with an SSL handshake error right now. Restore service immediately!",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "HOLD-21",
+    "split": "holdout",
+    "text": "The Chrome extension crashes with an out-of-memory error whenever we run batch classification on more than 10 items.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "HOLD-22",
+    "split": "holdout",
+    "text": "GraphQL mutations for updating ticket tags return 'Database replica read-only state' errors in EU-West.",
+    "expectedCategory": "TECHNICAL_OUTAGE"
+  },
+  {
+    "id": "HOLD-23",
+    "split": "holdout",
+    "text": "My phone was factory-reset and I lost my 2FA TOTP token. Please verify my identity so I can log back into my account.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-24",
+    "split": "holdout",
+    "text": "I am locked out of my account after entering the wrong password, and I urgently need to get back in to pay an overdue invoice.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-25",
+    "split": "holdout",
+    "text": "The magic login link says 'Token Expired' the instant I click it, leaving me completely unable to sign into my profile.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-26",
+    "split": "holdout",
+    "text": "I no longer work with the contractor who registered our account email, and we need emergency account recovery to update the owner login.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-27",
+    "split": "holdout",
+    "text": "My account was suspended automatically by your login security filter while I was travelling abroad; please unlock my login access.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-28",
+    "split": "holdout",
+    "text": "I forgot my master password and my recovery SMS code is going to a landline number that cannot receive text messages.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-29",
+    "split": "holdout",
+    "text": "I need to log into my account to cancel my subscription, but my 2FA hardware key broke and I have no backup codes.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  },
+  {
+    "id": "HOLD-30",
+    "split": "holdout",
+    "text": "After our company rebranded and shut down our old Google Workspace domain, none of our admins can pass the email login verification step.",
+    "expectedCategory": "ACCOUNT_RECOVERY"
+  }
+]
