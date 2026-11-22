@@ -21,7 +21,7 @@ Extract RuleForge_Independent_Benchmark_2026-11-22_v1.zip; keep all three origin
 
 7b63b948004438fb6535acb00f6771dc509708d83ad43a425a18a2a5ec82852c
 
-The companion files are gold_labels_and_rationales_v1.json and PROTOCOL_v1.md. The 15 diagnostic IDs are RF-ID01 through RF-ID15, and the 15 validation IDs are RF-IV01 through RF-IV15. The original holdout is not loaded or executed by this runner.
+The companion files are gold_labels_and_rationales_v1.json and PROTOCOL_v1.md. The 15 diagnostic IDs are RF-ID01 through RF-ID15, and the 15 validation IDs are RF-IV01 through RF-IV15. The experiment never passes any original diagnostic/validation/holdout ticket to Nano, cloud generation, or Evidence Gate. Technical caveat: the reused src/core/dataset.ts module still initialises the bundled original 60-ticket dataset when imported, including its holdout records for structural checks. This is not an inference or holdout evaluation, but do not claim that the old holdout bytes are absent from browser memory.
 
 ## Preparation, on laptop, before real tests
 
