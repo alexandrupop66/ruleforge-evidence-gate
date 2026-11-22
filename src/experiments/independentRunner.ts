@@ -46,8 +46,7 @@ function getServices(): FirebaseServices {
       VITE_FIREBASE_APPCHECK_SITE_KEY: import.meta.env.VITE_FIREBASE_APPCHECK_SITE_KEY,
       VITE_CLOUD_MODEL: import.meta.env.VITE_CLOUD_MODEL
     });
-    const debugToken: string | undefined = import.meta.env.DEV
-      ? (import.meta.env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) : undefined;
+    const debugToken: string | undefined = import.meta.env.DEV ? (import.meta.env.VITE_APPCHECK_DEBUG_TOKEN as string | undefined) : undefined;
     services = initFirebase(cfg, debugToken);
   }
   return services;
