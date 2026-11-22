@@ -83,7 +83,7 @@ function saveJson(suffix: string, data: unknown): void {
   document.body.append(a);
   a.click();
   a.remove();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 function evidence(kind: string, value: unknown): void {
@@ -230,9 +230,10 @@ getElement('step-gate2').addEventListener('click', () => void execute('gate2', a
   gate2 = await selectCandidateOnValidation(
     FROZEN_BASELINE_RULE, candidates, benchmark.validation, executor, VALIDATION_IDS
   );
-  evidence('validation-2', { ...buildEvidenceExport(gate2, diagnostic, 'REAL_FIREBASE') });
   const verdict = assessValidationRepeats(gate1, gate2);
-  evidence('repeatability-verdict', {
+  // Single archive download per click: browser multi-download restrictions must not drop the verdict.
+  evidence('validation-2-and-verdict', {
+    validation: buildEvidenceExport(gate2, diagnostic, 'REAL_FIREBASE'),
     verdict,
     status: verdict.anyStableImprovement
       ? 'REPRODUCIBLE_VALIDATION_IMPROVEMENT_ONLY'
