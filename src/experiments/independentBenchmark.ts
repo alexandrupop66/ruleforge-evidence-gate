@@ -68,7 +68,7 @@ export function parseFrozenBenchmark(input: unknown): Omit<IndependentBenchmark,
       }));
     } else {
       validation.push(Object.freeze({
-        id, split, text, expectedCategory: expectedCategory as TicketCategory, __brand: 'ValidationTicket'
+        id, split: 'validation' as const, text, expectedCategory: expectedCategory as TicketCategory, __brand: 'ValidationTicket'
       }));
     }
   }
