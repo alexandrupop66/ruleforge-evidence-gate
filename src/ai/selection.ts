@@ -168,10 +168,11 @@ export async function selectCandidateOnValidation(
   baselineRule: RuleSet,
   candidates: readonly RuleSet[],
   validationTickets: readonly ValidationTicket[],
-  executor: TicketClassifier
+  executor: TicketClassifier,
+  expectedValidationIds: readonly string[] = getValidationTickets().map((t) => t.id)
 ): Promise<SelectionResult> {
   assertNoHoldoutContamination(validationTickets, 'candidate-selection');
-  assertCompleteCohort(validationTickets, getValidationTickets().map((t) => t.id), 'validation');
+  assertCompleteCohort(validationTickets, expectedValidationIds, 'validation');
   if (candidates.length === 0) {
     throw new AiIntegrationError('INPUT_REJECTED', 'No candidates to evaluate.', 'Generate cloud candidates first.');
   }
