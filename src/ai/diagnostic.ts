@@ -51,10 +51,11 @@ export async function runNanoDiagnostic(
   tickets: readonly DiagnosticTicket[],
   executor: TicketClassifier,
   rule: RuleSet,
-  now: () => Date = () => new Date()
+  now: () => Date = () => new Date(),
+  expectedDiagnosticIds: readonly string[] = getDiagnosticTickets().map((t) => t.id)
 ): Promise<NanoDiagnosticRun> {
   assertNoHoldoutContamination(tickets, 'rule-generation'); // diagnostic split only
-  assertCompleteCohort(tickets, getDiagnosticTickets().map((t) => t.id), 'diagnostic');
+  assertCompleteCohort(tickets, expectedDiagnosticIds, 'diagnostic');
 
   let preds;
   try {
