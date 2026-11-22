@@ -3,7 +3,7 @@ import { CloudRuleProposer, type GenerativeModelLike } from '../src/ai/cloudProp
 import { isNanoDiagnosticErrorList, runNanoDiagnostic } from '../src/ai/diagnostic';
 import { selectCandidateOnValidation } from '../src/ai/selection';
 import { getDiagnosticTickets, getValidationTickets } from '../src/core/dataset';
-import type { DiagnosticTicket, TicketCategory, TicketClassifier, ValidationTicket } from '../src/core/types';
+import type { TicketCategory, TicketClassifier } from '../src/core/types';
 import { TICKET_CATEGORIES } from '../src/core/types';
 import {
   assessValidationRepeats, BENCHMARK_ID, DIAGNOSTIC_IDS,
