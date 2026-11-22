@@ -1,0 +1,210 @@
+{
+  "schemaVersion": "ruleforge.diagnostic.v1",
+  "runMode": "REAL_FIREBASE",
+  "exportedAtIso": "2026-11-22T17:35:57.897Z",
+  "split": "diagnostic",
+  "cohort": {
+    "fingerprint": "fnv64:b61e3d82b004cdc5:n=15",
+    "split": "diagnostic",
+    "ticketIds": [
+      "DIAG-01",
+      "DIAG-02",
+      "DIAG-03",
+      "DIAG-04",
+      "DIAG-05",
+      "DIAG-06",
+      "DIAG-07",
+      "DIAG-08",
+      "DIAG-09",
+      "DIAG-10",
+      "DIAG-11",
+      "DIAG-12",
+      "DIAG-13",
+      "DIAG-14",
+      "DIAG-15"
+    ]
+  },
+  "source": "ON_DEVICE",
+  "baselineRuleId": "rule-v0",
+  "completedAtIso": "2026-11-22T17:34:54.739Z",
+  "metrics": {
+    "totalTickets": 15,
+    "correctCount": 15,
+    "invalidOutputCount": 0,
+    "invalidOutputRate": 0,
+    "accuracy": 1,
+    "macroPrecision": 1,
+    "macroRecall": 1,
+    "macroF1": 1,
+    "misclassifiedTicketIds": []
+  },
+  "errorTicketIds": [],
+  "correctionNeeded": false,
+  "tickets": [
+    {
+      "ticketId": "DIAG-01",
+      "expected": "BILLING_DISPUTE",
+      "correct": true,
+      "prediction": {
+        "predicted": "BILLING_DISPUTE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "BILLING_DISPUTE\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-02",
+      "expected": "BILLING_DISPUTE",
+      "correct": true,
+      "prediction": {
+        "predicted": "BILLING_DISPUTE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "BILLING_DISPUTE\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-03",
+      "expected": "BILLING_DISPUTE",
+      "correct": true,
+      "prediction": {
+        "predicted": "BILLING_DISPUTE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "BILLING_DISPUTE\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-04",
+      "expected": "BILLING_DISPUTE",
+      "correct": true,
+      "prediction": {
+        "predicted": "BILLING_DISPUTE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "BILLING_DISPUTE\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-05",
+      "expected": "SUBSCRIPTION_CANCELLATION",
+      "correct": true,
+      "prediction": {
+        "predicted": "SUBSCRIPTION_CANCELLATION",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "SUBSCRIPTION_CANCELLATION\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-06",
+      "expected": "SUBSCRIPTION_CANCELLATION",
+      "correct": true,
+      "prediction": {
+        "predicted": "SUBSCRIPTION_CANCELLATION",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "SUBSCRIPTION_CANCELLATION\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-07",
+      "expected": "SUBSCRIPTION_CANCELLATION",
+      "correct": true,
+      "prediction": {
+        "predicted": "SUBSCRIPTION_CANCELLATION",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "SUBSCRIPTION_CANCELLATION\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-08",
+      "expected": "SUBSCRIPTION_CANCELLATION",
+      "correct": true,
+      "prediction": {
+        "predicted": "SUBSCRIPTION_CANCELLATION",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "SUBSCRIPTION_CANCELLATION\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-09",
+      "expected": "TECHNICAL_OUTAGE",
+      "correct": true,
+      "prediction": {
+        "predicted": "TECHNICAL_OUTAGE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "TECHNICAL_OUTAGE"
+      }
+    },
+    {
+      "ticketId": "DIAG-10",
+      "expected": "TECHNICAL_OUTAGE",
+      "correct": true,
+      "prediction": {
+        "predicted": "TECHNICAL_OUTAGE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "TECHNICAL_OUTAGE\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-11",
+      "expected": "TECHNICAL_OUTAGE",
+      "correct": true,
+      "prediction": {
+        "predicted": "TECHNICAL_OUTAGE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "TECHNICAL_OUTAGE\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-12",
+      "expected": "TECHNICAL_OUTAGE",
+      "correct": true,
+      "prediction": {
+        "predicted": "TECHNICAL_OUTAGE",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "TECHNICAL_OUTAGE\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-13",
+      "expected": "ACCOUNT_RECOVERY",
+      "correct": true,
+      "prediction": {
+        "predicted": "ACCOUNT_RECOVERY",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "ACCOUNT_RECOVERY\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-14",
+      "expected": "ACCOUNT_RECOVERY",
+      "correct": true,
+      "prediction": {
+        "predicted": "ACCOUNT_RECOVERY",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "ACCOUNT_RECOVERY\n"
+      }
+    },
+    {
+      "ticketId": "DIAG-15",
+      "expected": "ACCOUNT_RECOVERY",
+      "correct": true,
+      "prediction": {
+        "predicted": "ACCOUNT_RECOVERY",
+        "invalid": false,
+        "source": "ON_DEVICE",
+        "rawOutput": "ACCOUNT_RECOVERY\n"
+      }
+    }
+  ]
+}
