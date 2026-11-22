@@ -108,6 +108,12 @@ async function execute(step: Step, action: () => Promise<void>): Promise<void> {
     await action();
     steps[step] = 'COMPLETE';
   } catch (err) {
+    // Preflight file/review errors are not inference attempts and may be corrected.
+    if (step === 'load') {
+      steps.load = 'READY';
+      say('Benchmark preflight rejected: ' + (err instanceof Error ? err.message : String(err)));
+      return;
+    }
     steps[step] = 'FAILED';
     const e = classifyFirebaseError(err);
     say(step + ' FAILED [' + e.kind + ']. ' + e.recovery);
