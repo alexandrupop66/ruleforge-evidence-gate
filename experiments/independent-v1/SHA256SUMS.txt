@@ -1,0 +1,4 @@
+RuleForge independent benchmark V1 — pre-inference manifest, 22/11/2026
+7b63b948004438fb6535acb00f6771dc509708d83ad43a425a18a2a5ec82852c  benchmark_tickets_v1.json
+b04f0745894cfccbcb207947f2d9a8e6155ba2be28af9b73b782c41d6aa878e3  gold_labels_and_rationales_v1.json
+e9df12ed3a56fcdf3fe1acedf230c4ce6ad7273be0bd08785b6142520e676178  PROTOCOL_v1.md
