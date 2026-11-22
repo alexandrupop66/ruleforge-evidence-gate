@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RuleForge | Independent Benchmark V1 (experimental)</title>
+  <style>
+    :root{font-family:system-ui,-apple-system,Segoe UI,Arial,sans-serif;color-scheme:light}
+    body{margin:0;background:#f4f6f9;color:#172234;font-size:16px}
+    main{max-width:1080px;margin:24px auto;padding:0 18px}
+    header{margin-bottom:14px}h1{font-size:28px;margin:0 0 6px}
+    p{margin:6px 0;line-height:1.45}
+    .quiet{color:#536173;font-size:14px}
+    .panel{background:white;border:1px solid #d6dde6;border-radius:12px;padding:18px;margin:12px 0}
+    .steps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .step{border:1px solid #d6dde6;border-radius:10px;padding:12px;display:flex;gap:10px;justify-content:space-between;align-items:center}
+    button{font:inherit;padding:9px 12px;border:0;background:#184d9a;color:#fff;border-radius:7px;cursor:pointer;text-align:left}
+    button:disabled{background:#aab5c3;color:#202a35;cursor:not-allowed}
+    .status{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.02em;margin-left:6px}
+    input{font:inherit}label{line-height:1.5}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f5f8;border-radius:8px;padding:12px;max-height:250px;overflow:auto;font-size:13px}
+    .warning{border-left:4px solid #8a4d16;padding-left:12px}
+    @media(max-width:730px){.steps{grid-template-columns:1fr}.step{flex-wrap:wrap}}
+  </style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>RuleForge | Independent Benchmark</h1>
+    <p class="quiet">EXPERIMENTAL V1 · Source base bcacbd2 · 15 diagnostic + 15 validation · original holdout untouched</p>
+  </header>
+  <section class="panel warning">
+    <strong>Real Firebase AI Logic only. Not a simulation or the original RuleForge dataset.</strong>
+    <p>Requires explicit permission for the real hardware session. Completed and failed attempts count. No selective reruns. Do not upload real customer data.</p>
+  </section>
+  <section class="panel">
+    <p><label for="benchmark-file"><strong>1. Select the frozen benchmark JSON</strong></label></p>
+    <input id="benchmark-file" type="file" accept=".json,application/json">
+    <p><label><input id="label-review" type="checkbox"> An independent human has reviewed all gold labels before any inference; I accept the fixed protocol.</label></p>
+    <p class="quiet">File must match the SHA-256 manifest. The file stays in the browser; only misclassified diagnostic examples are eligible for explicit cloud transmission.</p>
+  </section>
+  <section class="panel steps" aria-label="Experiment steps">
+    <div class="step"><button id="step-load">Load and verify benchmark</button><span class="status" id="state-load">READY</span></div>
+    <div class="step"><button id="step-prepare">Prepare Gemini Nano</button><span class="status" id="state-prepare">LOCKED</span></div>
+    <div class="step"><button id="step-diagnostic">Run first Nano diagnostic</button><span class="status" id="state-diagnostic">LOCKED</span></div>
+    <div class="step"><button id="step-cloud">Generate cloud candidates</button><span class="status" id="state-cloud">LOCKED</span></div>
+    <div class="step"><button id="step-gate1">Evidence Gate: validation 1</button><span class="status" id="state-gate1">LOCKED</span></div>
+    <div class="step"><button id="step-gate2">Evidence Gate: validation 2</button><span class="status" id="state-gate2">LOCKED</span></div>
+  </section>
+  <section class="panel" aria-live="polite">
+    <strong>Status</strong><p id="status">Loading...</p>
+    <details><summary>Evidence summary</summary><pre id="details">No results yet</pre></details>
+    <p class="quiet">JSON evidence downloads after each completed inference step and on failures. Preserve every export unchanged. Closing or refreshing the page does not justify replacing a failed attempt.</p>
+  </section>
+</main>
+<script type="module" src="/src/experiments/independentRunner.ts"></script>
+</body>
+</html>
