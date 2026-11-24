@@ -1,7 +1,7 @@
 import { CloudRuleProposer, type CloudRuleCandidate } from '../ai/cloudProposer';
 import { readConfig } from '../ai/config';
 import { runNanoDiagnostic, type NanoDiagnosticRun } from '../ai/diagnostic';
-import { AiIntegrationError, classifyFirebaseError } from '../ai/errors';
+import { classifyFirebaseError, safeFirebaseFailureEvidence } from '../ai/errors';
 import { buildDiagnosticExport, buildEvidenceExport } from '../ai/evidenceExport';
 import { initFirebase, type FirebaseServices } from '../ai/firebaseClient';
 import { OnDeviceClassifier } from '../ai/onDeviceClassifier';
@@ -116,14 +116,18 @@ async function execute(step: Step, action: () => Promise<void>): Promise<void> {
     }
     steps[step] = 'FAILED';
     const e = classifyFirebaseError(err);
-    say(step + ' FAILED [' + e.kind + ']. ' + e.recovery);
-    // No partial outputs or old successes are substituted.
+    const failure = safeFirebaseFailureEvidence(e);
+    say(step + ' FAILED [' + e.kind + ']' +
+      (failure.httpStatus !== undefined ? ' HTTP ' + failure.httpStatus : '') +
+      '. Attempt recorded. Do not retry in this frozen experiment.');
+    // The export contains ONLY whitelisted metadata: never the raw SDK message,
+    // request URL, headers, prompts or App Check credentials.
     saveJson('failure-' + step, {
       schemaVersion: 'ruleforge.independent.failure.v1',
       benchmarkId: BENCHMARK_ID,
       benchmarkSha256: BENCHMARK_SHA256,
       step, failedAtIso: new Date().toISOString(),
-      errorKind: err instanceof AiIntegrationError ? err.kind : e.kind,
+      ...failure,
       runMode: 'REAL_FIREBASE',
       note: 'No partial batch was accepted. This failed attempt counts; do not silently retry.'
     });
