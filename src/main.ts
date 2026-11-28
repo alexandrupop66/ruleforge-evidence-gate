@@ -7,6 +7,7 @@ import {
 import { evaluatePredictions } from './core/evidenceGate';
 import { RuleSet, TICKET_CATEGORIES } from './core/types';
 import { mountStage2 } from './ui/stage2';
+import './ui/theme.css';
 
 const INITIAL_RULE: RuleSet = {
   id: 'rule-v0',
@@ -46,28 +47,34 @@ async function renderStage1Diagnostics(): Promise<void> {
   }).join('');
 
   app.innerHTML = `
-    <div class="card">
-      <h1>RuleForge — Stage 1 Core Foundation</h1>
+    <header class="hero">
+      <h1>RuleForge</h1>
+      <p class="lead">RuleForge helps a small AI sort customer support tickets more accurately. It only accepts a better rule when it is proven on tickets the AI has not seen.</p>
+      <ol class="how">
+        <li><span class="tier tier-device">On-device AI</span> tries the tickets and shows where it makes mistakes.</li>
+        <li><span class="tier tier-cloud">Cloud AI</span> suggests improved rules based on those mistakes.</li>
+        <li>The <strong>Evidence Gate</strong> tests every suggestion on separate tickets and approves a rule only if it truly performs better.</li>
+      </ol>
       <p><span class="badge">Baseline Execution Source: LOCAL_DETERMINISTIC (local lexical stub, not AI)</span></p>
-      <p>Dataset verified: <strong>${counts.total} tickets</strong> (Diagnostic: ${counts.diagnostic} | Validation: ${counts.validation} | Lockbox Holdout: ${counts.holdout} untouched)</p>
-    </div>
-    <div class="card">
-      <h2>Stage 1 Lexical Diagnostic Baseline — LOCAL_DETERMINISTIC, display only (N = ${diagEval.totalTickets})</h2>
+      <p class="muted">Dataset verified: <strong>${counts.total} tickets</strong> (Diagnostic: ${counts.diagnostic} | Validation: ${counts.validation} | Lockbox Holdout: ${counts.holdout} untouched)</p>
+    </header>
+    <details class="card" data-key="stage1-diag">
+      <summary><h2>Stage 1 Lexical Diagnostic Baseline — LOCAL_DETERMINISTIC, display only (N = ${diagEval.totalTickets})</h2></summary>
       <p>Accuracy: <strong>${(diagEval.accuracy * 100).toFixed(1)}%</strong> (${diagEval.correctCount}/${diagEval.totalTickets}) | Macro-F1: <strong>${diagEval.macroF1.toFixed(3)}</strong> | Invalid Outputs: <strong>${diagEval.invalidOutputCount}</strong></p>
-      <table>
+      <div class="tablewrap" tabindex="0" role="region" aria-label="Stage 1 per-category metrics"><table>
         <thead>
           <tr>
             <th>Category</th><th>Support</th><th>TP</th><th>FP</th><th>FN</th><th>Precision</th><th>Recall</th><th>F1</th>
           </tr>
         </thead>
         <tbody>${classRows}</tbody>
-      </table>
+      </table></div>
       <p>Misclassified Diagnostic IDs: <code>${diagEval.misclassifiedTicketIds.join(', ') || 'None'}</code></p>
-    </div>
-    <div class="card">
-      <h2>Stage 1 Lexical Validation Baseline — LOCAL_DETERMINISTIC, display only (N = ${valEval.totalTickets})</h2>
+    </details>
+    <details class="card" data-key="stage1-val">
+      <summary><h2>Stage 1 Lexical Validation Baseline — LOCAL_DETERMINISTIC, display only (N = ${valEval.totalTickets})</h2></summary>
       <p>Accuracy: <strong>${(valEval.accuracy * 100).toFixed(1)}%</strong> (${valEval.correctCount}/${valEval.totalTickets}) | Macro-F1: <strong>${valEval.macroF1.toFixed(3)}</strong></p>
-    </div>
+    </details>
   `;
 
   // Stage 2: the Stage 1 lexical results are display-only. The cloud proposer is fed exclusively by
