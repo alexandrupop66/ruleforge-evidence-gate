@@ -1,6 +1,6 @@
 # RuleForge — 29 Nov 2026 submission checkpoint (private archive)
 
-**Purpose:** preserve the project's current state and evidence provenance without changing the stable source, publishing, deploying, or rewriting archived experiments. This is a checkpoint; it is **not** a claim that the final Theo UI source has been merged into GitHub.
+**Purpose:** preserve the project's current state and evidence provenance without changing the stable source, publishing, deploying, or rewriting archived experiments. This is a private archive branch: the final Theo UI presentation files, bundled fonts and font licences are now committed byte-identically from the verified ZIP, but have **not been merged to main**.
 
 ## Exact archive and provenance
 
@@ -12,7 +12,7 @@
 - No `.env.local` file in the ZIP.
 - **Previously approved stable UX V2**: GitHub branch `feature/ruleforge-ux-v2-approved-20261128`, commit `1177a8da725cbbd6308a29c97b4421786f6c7477`. [V2 Drive ZIP](https://drive.google.com/file/d/1PnRfbEJeVX1zOo47XexTlEGggqWhOJBH/view?usp=drivesdk).
 - **Historical real hybrid evidence** (separate from final UI): GitHub branch `archive/hybrid-run2-20261124` and [archived Drive evidence](https://drive.google.com/file/d/1GQQ3Vml5bPCLCD-pngAZiE9-8ti1CURA/view).
-- GitHub checkpoint branch derives from approved UX V2, **not from a commit of the final Theo UI**. Its full final UI bytes are preserved in the private Drive archive above. The original and V2 Git history remain untouched.
+- This checkpoint branch derives from approved UX V2 and adds the final Theo UI files (`index.html`, `src/ui/theme.css`, three bundled fonts and three licence/attribution files). The unchanged `src/main.ts` and `src/ui/stage2.ts` remain from V2. All eight committed files were verified byte-for-byte against the FINAL ZIP through matching Git blob SHA-1 values. Full build, screenshots, diffs, logs and packaged source remain preserved in the private Drive ZIP. Original and V2 Git history are untouched.
 
 ## Final UI: what was reported and what was checked
 
